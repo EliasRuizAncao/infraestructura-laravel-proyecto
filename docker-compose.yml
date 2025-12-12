@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  app:
+    # Aquí usamos TU usuario y el nombre de la imagen que creamos
+    image: eliasruizancao/api-laravel:latest
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: production
+      APP_DEBUG: false
+      APP_KEY: "base64:TuKeyGeneradaAqui..." # Luego la pondremos bien
+      DB_CONNECTION: sqlite
+      # Si usaras MySQL real, aquí irían las credenciales
+    volumes:
+      - ./database:/var/www/html/database # Para persistir la DB SQLite
+
+  # (Opcional) Servidor Web Nginx si quisieras proxy inverso
+  # nginx:
+  #   image: nginx:alpine
+  #   ports:
+  #     - "80:80"

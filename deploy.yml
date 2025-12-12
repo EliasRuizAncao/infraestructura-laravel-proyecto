@@ -1,0 +1,19 @@
+- name: Desplegar API Laravel
+  hosts: webservers
+  become: true # Esto significa "actuar como administrador/root"
+  tasks:
+    - name: Copiar archivo docker-compose
+      copy:
+        src: ./docker-compose.yml
+        dest: /home/ubuntu/docker-compose.yml
+        # Nota: Si tu usuario en la VM no es 'ubuntu', cambiaremos esto luego.
+
+    - name: Bajar la última versión de la imagen (Pull)
+      command: docker compose pull
+      args:
+        chdir: /home/ubuntu # Donde copiamos el archivo
+
+    - name: Reiniciar contenedores con la nueva imagen
+      command: docker compose up -d
+      args:
+        chdir: /home/ubuntu
