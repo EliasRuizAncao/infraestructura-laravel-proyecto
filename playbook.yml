@@ -18,12 +18,11 @@
         mode: '0644'
 
     - name: 2. Iniciar y Actualizar Contenedores (Pull y Up)
-      # ✅ CAMBIO CLAVE: Usamos el módulo V2 para Docker Compose
       community.docker.docker_compose_v2:
-        project_src: "{{ project_path }}" # Le dice dónde está el docker-compose.yml
-        state: present                    # Asegura que el servicio esté corriendo
-        pull: yes                         # Fuerza la descarga de la última imagen
-        recreate: always                  # Fuerza la recreación del contenedor
+        project_src: "{{ project_path }}" 
+        state: present                    
+        pull: always                      # ✅ CORREGIDO: Usamos 'always' en vez de 'yes'
+        recreate: always
 
     - name: 3. Esperar a que el contenedor esté listo
       pause:
