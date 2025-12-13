@@ -1,2 +1,2 @@
 [webservers]
-3.236.121.106 ansible_user=ubuntu
+98.92.105.248 ansible_user=ubuntu
