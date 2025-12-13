@@ -4,6 +4,7 @@ services:
   app:
     # Aquí usamos TU usuario y el nombre de la imagen que creamos
     image: eliasruizancao/api-laravel:latest
+    container_name: laravel_app
     restart: always
     ports:
       - "8000:8000"
