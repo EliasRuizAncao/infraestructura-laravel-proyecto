@@ -28,11 +28,15 @@
       pause:
         seconds: 10
         
-    - name: 4. Ejecutar Migraciones y Arreglar Permisos
+    - name: 4. Ejecutar Migraciones y Arreglar Permisos (y Limpiar Caché)
       shell: |
         # Correr migraciones
-        docker exec -i laravel_app php artisan migrate --force
+        docker exec -i app php artisan migrate --force # USAR 'app'
+
+        # Limpiar la caché de VISTAS y CONFIGURACIÓN de Laravel
+        docker exec -i app php artisan cache:clear      # USAR 'app'
+        docker exec -i app php artisan view:clear       # USAR 'app'
 
         # Arreglar permisos (fundamental para logs y cache)
-        docker exec -i laravel_app chmod -R 777 storage bootstrap/cache
-        docker exec -i laravel_app chown -R www-data:www-data storage bootstrap/cache
+        docker exec -i app chmod -R 777 storage bootstrap/cache # USAR 'app'
+        docker exec -i app chown -R www-data:www-data storage bootstrap/cache # USAR 'app'
