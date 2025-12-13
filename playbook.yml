@@ -24,16 +24,21 @@
         pull: always                      # ✅ CORREGIDO: Usamos 'always' en vez de 'yes'
         recreate: always
 
-    - name: 3. Esperar a que el contenedor esté listo
-      pause:
-        seconds: 15 # ✅ CAMBIO: Aumentamos a 15 segundos para dar más tiempo
-    
-    - name: 4. Ejecutar Migraciones y Arreglar Permisos (y Limpiar Caché)
+    # TASK 3: REEMPLAZADA por un chequeo activo
+    - name: 3. Esperar a que el Contenedor de Laravel esté Levantado
+      # Espera activamente a que el puerto 8000 esté accesible en la IP del host
+      wait_for:
+        host: "{{ inventory_hostname }}"
+        port: 8000
+        timeout: 60  # Espera hasta 60 segundos
+        delay: 5     # Revisa cada 5 segundos
+
+    - name: 4. Ejecutar Migraciones y Limpiar Caché (FINAL)
       shell: |
         # Correr migraciones
-        docker exec -i laravel_app php artisan migrate --force # USAR el nombre fijo
+        docker exec -i laravel_app php artisan migrate --force
 
-        # Limpiar la caché de VISTAS y CONFIGURACIÓN de Laravel
+        # Limpiar la caché (Vista y Config)
         docker exec -i laravel_app php artisan cache:clear      
         docker exec -i laravel_app php artisan view:clear       
 
