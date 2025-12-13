@@ -8,7 +8,7 @@
   tasks:
     - name: Copiar docker-compose.yml
       copy:
-        src: ../docker-compose.yml
+        src: /docker-compose.yml
         dest: /home/ubuntu/docker-compose.yml
         mode: '0644'
 
