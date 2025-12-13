@@ -1,37 +1,40 @@
 - name: Desplegar API en AWS
   hosts: webservers
   become: yes
+  
   vars:
     ansible_host_key_checking: false
+    # Definimos la ruta base para simplificar
+    project_path: /home/ubuntu
+
+  collections:
+    - community.docker # Módulo necesario para usar 'docker_compose'
   
   tasks:
-    - name: Copiar docker-compose.yml
+    - name: 1. Copiar docker-compose.yml
       copy:
-        src: docker-compose.yml       
-        dest: /home/ubuntu/docker-compose.yml
+        src: docker-compose.yml 
+        dest: "{{ project_path }}/docker-compose.yml"
         mode: '0644'
 
-    - name: Bajar ultima imagen Docker
-      # CORREGIDO: Usamos {{ }} en vez de ${{ }}
-      command: docker pull {{ docker_user }}/api-laravel:latest
+    - name: 2. Iniciar y Actualizar Contenedores (Pull y Up)
+      # Este módulo gestiona docker compose sin errores de shell o sintaxis
+      community.docker.docker_compose:
+        project_src: "{{ project_path }}" # Le dice dónde está el docker-compose.yml
+        state: present                    # Asegura que el servicio esté corriendo
+        pull: yes                         # Fuerza la descarga de la última imagen
+        recreate: always                  # Fuerza la recreación del contenedor
 
-    - name: Reiniciar contenedores y Actualizar Base de Datos
+    - name: 3. Esperar a que el contenedor esté listo
+      pause:
+        seconds: 10
+        
+    - name: 4. Ejecutar Migraciones y Arreglar Permisos
+      # Usamos el módulo shell para correr comandos dentro del contenedor
       shell: |
-        # 1. Usar sintaxis antigua/compatible por si la moderna falla
-        docker-compose -f /home/ubuntu/docker-compose.yml down
-        docker-compose -f /home/ubuntu/docker-compose.yml up -d
+        # Correr migraciones
+        docker exec -i laravel_app php artisan migrate --force
 
-        # 2. Esperar un poco a que el contenedor esté activo
-        sleep 10
-
-        # 3. Correr migraciones y arreglar permisos
-        # Usamos 'docker exec' sobre el contenedor (si el nombre es 'laravel_app' como en tu docker-compose)
-        # Opcional: Si 'laravel_app' falla, intenta poner el ID del contenedor
-        docker exec laravel_app php artisan migrate --force
-
-        # 4. Arreglar permisos
-        docker exec laravel_app chmod -R 777 storage bootstrap/cache
-        docker exec laravel_app chown -R www-data:www-data storage bootstrap/cache
-      args:
-        # Esto le dice a Ansible que use el shell BASH, que es más común en Ubuntu
-        executable: /bin/bash
+        # Arreglar permisos (fundamental para logs y cache)
+        docker exec -i laravel_app chmod -R 777 storage bootstrap/cache
+        docker exec -i laravel_app chown -R www-data:www-data storage bootstrap/cache
