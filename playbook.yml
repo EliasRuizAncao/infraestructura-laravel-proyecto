@@ -1,0 +1,22 @@
+---
+- name: Desplegar API en AWS
+  hosts: webservers
+  become: yes
+  vars:
+    ansible_host_key_checking: false
+  
+  tasks:
+    - name: Copiar docker-compose.yml
+      copy:
+        src: ../docker-compose.yml
+        dest: /home/ubuntu/docker-compose.yml
+        mode: '0644'
+
+    - name: Bajar ultima imagen Docker
+      command: docker pull ${{ docker_user }}/api-laravel:latest
+
+    - name: Reiniciar contenedores
+      shell: |
+        docker compose down
+        docker compose up -d
+        docker exec ubuntu-app-1 php artisan migrate --force
