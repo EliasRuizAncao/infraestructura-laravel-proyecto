@@ -21,3 +21,18 @@
         docker compose up -d
         # Opcional: Ejecutar migraciones automáticamente al desplegar
         # docker exec laravel_app php artisan migrate --force
+    - name: Reiniciar contenedores y Actualizar Base de Datos
+      shell: |
+        # 1. Apagar y prender para tomar la nueva imagen
+        docker compose down
+        docker compose up -d
+
+        # 2. Esperar 5 segundos a que el contenedor arranque bien
+        sleep 5
+
+        # 3. ¡IMPORTANTE! Crear las tablas y columnas nuevas (phone, gender, etc.)
+        docker exec -i laravel_app php artisan migrate --force
+
+        # 4. Arreglar permisos (Para evitar errores de escritura en logs)
+        docker exec -i laravel_app chmod -R 777 storage bootstrap/cache
+        docker exec -i laravel_app chown -R www-data:www-data storage bootstrap/cache
