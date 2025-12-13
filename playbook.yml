@@ -8,7 +8,7 @@
     project_path: /home/ubuntu
 
   collections:
-    - community.docker # Módulo necesario para usar 'docker_compose'
+    - community.docker # Módulo necesario para usar 'docker_compose_v2'
   
   tasks:
     - name: 1. Copiar docker-compose.yml
@@ -18,8 +18,8 @@
         mode: '0644'
 
     - name: 2. Iniciar y Actualizar Contenedores (Pull y Up)
-      # Este módulo gestiona docker compose sin errores de shell o sintaxis
-      community.docker.docker_compose:
+      # ✅ CAMBIO CLAVE: Usamos el módulo V2 para Docker Compose
+      community.docker.docker_compose_v2:
         project_src: "{{ project_path }}" # Le dice dónde está el docker-compose.yml
         state: present                    # Asegura que el servicio esté corriendo
         pull: yes                         # Fuerza la descarga de la última imagen
@@ -30,7 +30,6 @@
         seconds: 10
         
     - name: 4. Ejecutar Migraciones y Arreglar Permisos
-      # Usamos el módulo shell para correr comandos dentro del contenedor
       shell: |
         # Correr migraciones
         docker exec -i laravel_app php artisan migrate --force
