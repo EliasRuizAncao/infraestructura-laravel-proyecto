@@ -11,7 +11,7 @@ services:
     environment:
       APP_ENV: production
       APP_DEBUG: false
-      APP_KEY: "base64:TuKeyGeneradaAqui..." # Luego la pondremos bien
+      APP_KEY: "base64:BW3OGhtSROOc1y5zFPDlMVAV8G2P5IHGyzls9TQAJLc=" # Luego la pondremos bien
       DB_CONNECTION: sqlite
       # Si usaras MySQL real, aquí irían las credenciales
     volumes:
