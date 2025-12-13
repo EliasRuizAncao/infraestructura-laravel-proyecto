@@ -1,4 +1,3 @@
----
 - name: Desplegar API en AWS
   hosts: webservers
   become: yes
@@ -8,15 +7,17 @@
   tasks:
     - name: Copiar docker-compose.yml
       copy:
-        src: /docker-compose.yml
+        src: docker-compose.yml       
         dest: /home/ubuntu/docker-compose.yml
         mode: '0644'
 
     - name: Bajar ultima imagen Docker
-      command: docker pull ${{ docker_user }}/api-laravel:latest
+      # CORREGIDO: Usamos {{ }} en vez de ${{ }}
+      command: docker pull {{ docker_user }}/api-laravel:latest
 
     - name: Reiniciar contenedores
       shell: |
         docker compose down
         docker compose up -d
-        docker exec ubuntu-app-1 php artisan migrate --force
+        # Opcional: Ejecutar migraciones automáticamente al desplegar
+        # docker exec laravel_app php artisan migrate --force
